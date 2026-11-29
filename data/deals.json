@@ -1,26 +1,5 @@
 {
-  "generatedAt": "首次部署初始化数据（运行一次 GitHub Actions 后自动更新为最新抓取）",
-  "count": 2,
-  "items": [
-    {
-      "id": "demo_1",
-      "source": "系统示例 · FlyerTalk",
-      "quadrant": "出境/全球游",
-      "lang": "EN",
-      "title": "[示例] 亚洲出发往返欧洲商务舱特价线报（开启 GitHub Actions 后每30分钟自动更新）",
-      "link": "https://www.flyertalk.com/forum/premium-fare-deals-740/",
-      "pubDate": "Ready",
-      "updatedAt": ""
-    },
-    {
-      "id": "demo_2",
-      "source": "系统示例 · 国内高星房券",
-      "quadrant": "国内→国内游",
-      "lang": "ZH",
-      "title": "[示例] 三亚/江浙沪五星通兑2晚含早周末不加价套餐（在 Secrets 填入 HAODANKU_APIKEY 自动拉取）",
-      "link": "https://www.haodanku.com/openapi/activity",
-      "pubDate": "Ready",
-      "updatedAt": ""
-    }
-  ]
+  "generatedAt": "2026-11-29T02:12:11.505Z",
+  "count": 0,
+  "items": []
 }
