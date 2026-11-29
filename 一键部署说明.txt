@@ -1,0 +1,28 @@
+====================================================
+TravelDeal OS · 0元24小时云端自动抓货 + 随时在线工作台
+保姆级 3 步部署说明（全程纯鼠标点击，无需写代码）
+====================================================
+
+【第1步：上传到免费的 GitHub】
+1. 登录 https://github.com （没有账号就免费注册一个）。
+2. 点击右上角 "+" 号 -> 选择 "New repository"。
+3. Repository name 随便填英文，例如：travel-radar ，然后点击绿色按钮 "Create repository"。
+4. 在新页面找到并点击蓝字 "uploading an existing file"。
+5. 把本压缩包解压出来的【全部文件和文件夹】（包括 index.html、scripts、data、.github）一起拖进网页上传框里。
+   *注意：Mac 电脑如果看不到 .github 隐藏文件夹，按键盘 Command + Shift + . 即可显示出来再一起拖进去。
+6. 等进度条走完，点击页面底部的绿色按钮 "Commit changes"。
+
+【第2步：开启 24 小时云端自动抓货】
+1. 点击仓库顶部的 "Actions" 标签 -> 点击绿色按钮开启工作流（如果提示需要启用）。
+2. 在左侧点击 "TravelDeal 24h Autopilot" -> 点击右侧 "Run workflow" 按钮手动测试跑第一次。
+3. （可选）如果你有好单库 API Key，想让云端同时自动抓取国内酒店房券/门票：
+   点击仓库顶部 "Settings" -> 左侧 "Secrets and variables" -> "Actions" -> 点击 "New repository secret"：
+   Name 填：HAODANKU_APIKEY
+   Secret 填：你的好单库密钥
+   保存后，云端每 30 分钟会自动连同好单库一起抓取。
+
+【第3步：拿到你的永久手机/电脑在线网址】
+1. 点击仓库顶部的 "Settings" -> 左侧菜单找到并点击 "Pages"。
+2. 在 "Build and deployment" 下方的 Source 下拉框里，选择 "Deploy from a branch"，Branch 选 "main"（或 "master"），文件夹选 "/ (root)"，点击 "Save"。
+3. 等待 1~2 分钟刷新该页面，顶部就会出现一个 "Your site is live at https://你的用户名.github.io/travel-radar/"。
+4. 把这个网址收藏到手机和电脑浏览器，随时随地打开登录即可使用！

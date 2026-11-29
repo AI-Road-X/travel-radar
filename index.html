@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TravelDeal OS · 24h全自动泛旅游在线工作台</title>
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #e5e7eb;
+      --success: #059669;
+      --warn: #d97706;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .topbar {
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .topbar h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.3px; }
+    .topbar .sub { font-size: 12px; color: #94a3b8; }
+    .container { max-width: 1060px; margin: 16px auto 60px; padding: 0 14px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #374151;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .card h2 { margin: 0 0 10px; font-size: 15px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #eff6ff;
+      color: #1d4ed8;
+      margin-right: 6px;
+    }
+    .tag-green { background: #ecfdf5; color: #047857; }
+    .tag-amber { background: #fffbeb; color: #b45309; }
+    .tag-red { background: #fef2f2; color: #b91c1c; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+    }
+    textarea { min-height: 96px; resize: vertical; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+    .deal-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .deal-title { font-weight: 600; font-size: 14px; margin: 6px 0; }
+    .deal-title a { color: #111827; text-decoration: none; }
+    .deal-title a:hover { color: var(--primary); text-decoration: underline; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .out-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 12px;
+      white-space: pre-wrap;
+      margin-top: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    /* 登录遮罩 */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 20px;
+    }
+    .lock-card {
+      background: #1e293b;
+      padding: 24px;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 380px;
+      border: 1px solid #334155;
+    }
+  </style>
+</head>
+<body>
+
+<div id="lockScreen" style="display:none;">
+  <div class="lock-card">
+    <h2 style="margin:0 0 8px;font-size:18px;">TravelDeal OS 在线登录</h2>
+    <p style="margin:0 0 14px;font-size:12px;color:#94a3b8;">输入你设定的工作台访问口令（首次使用可任意设置，保存在当前设备）</p>
+    <input type="password" id="passInput" placeholder="输入访问口令..." style="margin-bottom:12px;background:#0f172a;color:#fff;border-color:#475569;" />
+    <button class="btn btn-primary" style="width:100%;" onclick="unlockApp()">进入工作台</button>
+  </div>
+</div>
+
+<div class="topbar">
+  <div>
+    <h1>TravelDeal OS · 泛旅游零代码自动化工作台</h1>
+    <div class="sub" id="syncStatus">24h云端自动抓货 · 手机/电脑随时在线</div>
+  </div>
+  <div class="row">
+    <button class="btn btn-sm" onclick="setPasscode()">设置登录口令</button>
+    <button class="btn btn-sm" onclick="exportBackup()">导出备份</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('radar', this)">1. 24h自动抓货池</button>
+    <button class="tab-btn" onclick="switchTab('factory', this)">2. 一键一鱼六吃</button>
+    <button class="tab-btn" onclick="switchTab('links', this)">3. 联盟短链与动态组件</button>
+    <button class="tab-btn" onclick="switchTab('miniapp', this)">4. 小程序台账 & 飞轮记账</button>
+  </div>
+
+  <!-- 1. 自动抓货池 -->
+  <div id="tab-radar" class="panel active">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <div>
+          <h2 style="margin:0;">云端 24 小时自动抓取池</h2>
+          <div class="muted" id="feedMeta">正在读取云端最新抓取结果...</div>
+        </div>
+        <div class="row">
+          <select id="quadFilter" onchange="renderDeals()" style="width:auto;">
+            <option value="ALL">全部象限</option>
+            <option value="国内→国内游">1. 国内→国内游</option>
+            <option value="国内→出境游">2. 国内→出境游</option>
+            <option value="入境">3. 海外→来华游</option>
+            <option value="全球">4. 海外→全球游</option>
+          </select>
+          <button class="btn btn-sm" onclick="loadDeals()">刷新数据</button>
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:12px;">
+        <a class="btn btn-sm" href="https://www.haodanku.com/openapi/activity" target="_blank">打开好单库活动</a>
+        <a class="btn btn-sm" href="https://www.flyertalk.com/forum/premium-fare-deals-740/" target="_blank">FlyerTalk 两舱</a>
+        <a class="btn btn-sm" href="https://www.secretflying.com/" target="_blank">Secret Flying</a>
+      </div>
+      <div id="dealList"></div>
+    </div>
+  </div>
+
+  <!-- 2. 一鱼六吃文案工厂 -->
+  <div id="tab-factory" class="panel">
+    <div class="card">
+      <h2>一条优惠 → 一键生成 6 端成品文案（自动排雷违禁词）</h2>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div>
+          <label class="muted">所属象限</label>
+          <select id="genQuad">
+            <option value="国内→国内游">1. 国内→国内游（房券/门票）</option>
+            <option value="国内→出境游">2. 国内→出境游（特价机票/玩乐）</option>
+            <option value="海外→来华游">3. 海外→来华游（eSIM/入境攻略）</option>
+            <option value="海外→全球游">4. 海外→全球游（一日游/折扣）</option>
+          </select>
+        </div>
+        <div>
+          <label class="muted">目的地 / 关键词</label>
+          <input id="genDest" placeholder="例如：三亚海棠湾 / 东京 / China Alipay & eSIM" />
+        </div>
+      </div>
+      <label class="muted">原始优惠信息（可从第1步点“一键加工”自动填入，或直接粘贴微信群线报）</label>
+      <textarea id="rawInput" placeholder="粘贴原始优惠文字、价格对比、有效期或链接..."></textarea>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn btn-primary" onclick="generateAll()">一键生成六端成品文案</button>
+        <button class="btn" onclick="saveToMiniappFromFactory()">同时记入小程序台账</button>
+      </div>
+      <div id="complianceWarn" style="margin-top:8px;font-size:12px;color:var(--success);"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <strong>① 微信小程序信息流卡片</strong>
+          <button class="btn btn-sm" onclick="copyText('outMini')">复制</button>
+        </div>
+        <div class="out-box" id="outMini">等待生成...</div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <strong>② 微信公众号（搜一搜标题+对比表）</strong>
+          <button class="btn btn-sm" onclick="copyText('outWx')">复制</button>
+        </div>
+        <div class="out-box" id="outWx">等待生成...</div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <strong>③ 小红书避坑图文（人工换图手发）</strong>
+          <button class="btn btn-sm" onclick="copyText('outXhs')">复制</button>
+        </div>
+        <div class="out-box" id="outXhs">等待生成...</div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <strong>④ 知识星球精华置顶</strong>
+          <button class="btn btn-sm" onclick="copyText('outXq')">复制</button>
+        </div>
+        <div class="out-box" id="outXq">等待生成...</div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <strong>⑤ 海外 Beehiiv 英文邮件周刊</strong>
+          <button class="btn btn-sm" onclick="copyText('outEmail')">复制</button>
+        </div>
+        <div class="out-box" id="outEmail">等待生成...</div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <strong>⑥ 海外三站 / Payhip 导流短帖</strong>
+          <button class="btn btn-sm" onclick="copyText('outGlobal')">复制</button>
+        </div>
+        <div class="out-box" id="outGlobal">等待生成...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 脱敏联盟短链与组件库 -->
+  <div id="tab-links" class="panel">
+    <div class="card">
+      <h2>安全脱敏联盟短链（已剥离私有 API Key，1秒复制）</h2>
+      <div class="grid-2" id="affGrid"></div>
+    </div>
+    <div class="card">
+      <h2>海外网站动态组件（自动刷新报价，直接贴入 WordPress HTML 块）</h2>
+      <div class="muted" style="margin-bottom:8px;">GetYourGuide 城市动态组件（改 data-gyg-location-id 即可切换城市）：</div>
+      <div class="row" style="margin-bottom:10px;">
+        <button class="btn btn-sm" onclick="copyRaw(`<script async defer src='https://widget.getyourguide.com/dist/pa.umd.production.min.js' data-gyg-partner-id='TO0BG9I'></script><div data-gyg-href='https://widget.getyourguide.com/default/city.frame' data-gyg-location-id='169032' data-gyg-locale-code='en-US' data-gyg-widget='city' data-gyg-partner-id='TO0BG9I'></div>`)">复制 GYG 城市动态组件</button>
+        <button class="btn btn-sm" onclick="copyRaw(`<ins class='klk-aff-widget' data-adid='1479767' data-lang='' data-currency='' data-cardH='126' data-padding='92' data-lgH='470' data-edgeValue='655' data-dest_id='-1' data-tid='-1' data-amount='3' data-prod='dynamic_widget'><a href='//www.klook.com/'>Klook.com</a></ins><script type='text/javascript'>(function(d,sc,u){var s=d.createElement(sc),p=d.getElementsByTagName(sc)[0];s.type='text/javascript';s.async=true;s.src=u;p.parentNode.insertBefore(s,p);})(document,'script','https://affiliate.klook.com/widget/fetch-iframe-init.js');</script>`)">复制 Klook 玩乐动态组件</button>
+        <button class="btn btn-sm" onclick="copyRaw(`<script async src='https://tpwdg.com/content?currency=USD&trs=581600&shmarker=785708&locale=en&powered_by=true&show_logo=true&limit=10&promo_id=2948&campaign_id=1' charset='utf-8'></script>`)">复制 Kiwitaxi 接送组件</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 小程序台账 & 飞轮记账 -->
+  <div id="tab-miniapp" class="panel">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;">
+        <h2>个人主体小程序信息流台账（防过期死链 + 导出微搭/云开发 JSON）</h2>
+        <button class="btn btn-sm btn-primary" onclick="exportMiniappJson()">导出小程序 JSON</button>
+      </div>
+      <div class="row" style="margin:10px 0;">
+        <input id="maTitle" placeholder="小程序条目标题（如：三亚海棠湾五星2晚不加价）" style="flex:2;" />
+        <input id="maExpire" type="date" style="flex:1;" />
+        <select id="maLock" style="flex:1;">
+          <option value="直接查看">直接查看（信息流广告）</option>
+          <option value="激励视频解锁">看15秒激励视频解锁</option>
+        </select>
+        <button class="btn btn-primary" onclick="addMiniappItem()">添加</button>
+      </div>
+      <div id="miniappList"></div>
+    </div>
+
+    <div class="card">
+      <h2>四象限收益探针（找出谁先出单，集中重仓放大）</h2>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div><label class="muted">1. 国内→国内游（元）</label><input type="number" id="rev1" onchange="saveRev()" placeholder="0" /></div>
+        <div><label class="muted">2. 国内→出境游（元）</label><input type="number" id="rev2" onchange="saveRev()" placeholder="0" /></div>
+        <div><label class="muted">3. 海外→来华游（USD）</label><input type="number" id="rev3" onchange="saveRev()" placeholder="0" /></div>
+        <div><label class="muted">4. 海外→全球游（USD）</label><input type="number" id="rev4" onchange="saveRev()" placeholder="0" /></div>
+      </div>
+      <div class="muted" id="winnerHint">填入每周进账后，系统自动判断当前最值得放大的赢家象限。</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const AFF_LINKS = [
+  { name: "Yesim eSIM (18%高佣 · 90天Cookie)", url: "https://yesim.tpo.lu/s4ghCGge", tag: "海外王牌" },
+  { name: "Saily eSIM (15%佣金 · 30天Cookie)", url: "https://go.saily.site/aff_c?offer_id=101&aff_id=17220", tag: "海外王牌" },
+  { name: "Viator 全球玩乐 (8%佣金 · 周结门槛低)", url: "https://www.viator.com/China/d13-ttd?pid=P00325730&mcid=42383&medium=link", tag: "当地玩乐" },
+  { name: "GetYourGuide 玩乐主入口 (8%佣金)", url: "https://gyg.me/gDzs0IMg", tag: "当地玩乐" },
+  { name: "Klook 客路总入口", url: "https://affiliate.klook.com/redirect?aid=137710&aff_adid=1479735&k_site=https%3A%2F%2Fwww.klook.com%2F", tag: "亚太玩乐" },
+  { name: "GoCity 城市通票", url: "https://gocity.tpo.lu/EhensmXp", tag: "城市通票" },
+  { name: "KKday 玩乐入口", url: "https://kkday.tpo.lu/LfuszK5S", tag: "亚太玩乐" },
+  { name: "Aviasales 全球机票搜索", url: "https://aviasales.tpo.lu/I4Lm5ahp", tag: "海外机票" },
+  { name: "Expedia MattChinaGuide 专属", url: "https://expedia.com/affiliates/mattchinaguide/goodday", tag: "入境住宿" },
+  { name: "Trip.com 国际站总入口", url: "https://www.trip.com/t/soBXacpD9W2", tag: "国际OTA" },
+  { name: "携程国内酒店推广短链", url: "https://t.ctrip.cn/2urUEkX", tag: "国内酒店" },
+  { name: "携程国内门票推广短链", url: "https://t.ctrip.cn/gEmm8pA", tag: "国内门票" },
+  { name: "携程国内玩乐推广短链", url: "https://t.ctrip.cn/egaQuIN", tag: "国内玩乐" },
+  { name: "携程自由行推广短链", url: "https://t.ctrip.cn/vITqRNd", tag: "国内度假" }
+];
+
+let allDeals = [];
+
+function checkLock() {
+  const savedPass = localStorage.getItem("td_passcode");
+  if (savedPass && sessionStorage.getItem("td_unlocked") !== "1") {
+    document.getElementById("lockScreen").style.display = "flex";
+  }
+}
+
+function setPasscode() {
+  const p = prompt("设置新的在线登录口令（留空则取消口令锁）：", localStorage.getItem("td_passcode") || "");
+  if (p === null) return;
+  if (p.trim() === "") {
+    localStorage.removeItem("td_passcode");
+    alert("已取消口令锁");
+  } else {
+    localStorage.setItem("td_passcode", p.trim());
+    sessionStorage.setItem("td_unlocked", "1");
+    alert("口令已保存！下次在新浏览器打开需输入此口令。");
+  }
+}
+
+function unlockApp() {
+  const saved = localStorage.getItem("td_passcode");
+  const input = document.getElementById("passInput").value.trim();
+  if (!saved || input === saved) {
+    if (!saved && input) localStorage.setItem("td_passcode", input);
+    sessionStorage.setItem("td_unlocked", "1");
+    document.getElementById("lockScreen").style.display = "none";
+  } else {
+    alert("口令错误");
+  }
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + id).classList.add("active");
+  btn.classList.add("active");
+}
+
+async function loadDeals() {
+  const meta = document.getElementById("feedMeta");
+  try {
+    const res = await fetch("./data/deals.json?t=" + Date.now());
+    const data = await res.json();
+    allDeals = data.items || [];
+    meta.textContent = `云端最近更新：${data.generatedAt} ｜ 共抓获 ${allDeals.length} 条有效线报`;
+    renderDeals();
+  } catch (e) {
+    meta.textContent = "等待首次云端抓取（请在 GitHub Actions 点击 Run workflow）";
+  }
+}
+
+function renderDeals() {
+  const filter = document.getElementById("quadFilter").value;
+  const list = document.getElementById("dealList");
+  const filtered = allDeals.filter(d => filter === "ALL" || (d.quadrant || "").includes(filter));
+  if (!filtered.length) {
+    list.innerHTML = `<div class="muted">当前筛选下暂无条目。</div>`;
+    return;
+  }
+  list.innerHTML = filtered.map((d, idx) => `
+    <div class="deal-item">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <span class="tag">${d.source}</span>
+          <span class="tag tag-green">${d.quadrant}</span>
+        </div>
+        <button class="btn btn-sm btn-primary" onclick="sendToFactory(${idx})">一键六端加工 →</button>
+      </div>
+      <div class="deal-title"><a href="${d.link}" target="_blank" rel="noopener">${d.title}</a></div>
+      <div class="muted">${d.pubDate || ""}</div>
+    </div>
+  `).join("");
+}
+
+function sendToFactory(idx) {
+  const filter = document.getElementById("quadFilter").value;
+  const filtered = allDeals.filter(d => filter === "ALL" || (d.quadrant || "").includes(filter));
+  const item = filtered[idx];
+  if (!item) return;
+  document.getElementById("rawInput").value = `${item.title}
+来源：${item.source}
+参考入口：${item.link}`;
+  document.querySelectorAll(".tab-btn")[1].click();
+}
+
+function sanitizeText(txt) {
+  const banned = ["全额返现", "稳赚", "绝对最低价", "100%返佣", "自营预订"];
+  let cleaned = txt;
+  let hit = [];
+  banned.forEach(w => {
+    if (cleaned.includes(w)) {
+      hit.push(w);
+      cleaned = cleaned.replaceAll(w, "[已过滤]");
+    }
+  });
+  return { cleaned, hit };
+}
+
+function generateAll() {
+  const quad = document.getElementById("genQuad").value;
+  const dest = document.getElementById("genDest").value.trim() || "热门目的地";
+  const raw = document.getElementById("rawInput").value.trim();
+  if (!raw) { alert("请先输入或从抓货池选择一条优惠信息"); return; }
+
+  const { cleaned, hit } = sanitizeText(raw);
+  const firstLine = cleaned.split("\n")[0].slice(0, 36);
+  const warnEl = document.getElementById("complianceWarn");
+  warnEl.textContent = hit.length
+    ? `⚠️ 已自动拦截高危违禁词：${hit.join("、")}`
+    : "✅ 合规检测通过：已自动附加“以官方下单页实时价格为准”提示，无返佣/诱导违规词。";
+
+  document.getElementById("outMini").textContent =
+`【分类】${quad} ｜ 【目的地】${dest}
+【卡片标题】${firstLine}
+【省钱亮点】${cleaned}
+【使用与避坑】有效期及退改规则请以官方预订页实时展示为准；建议锁定可退改套餐后再规划行程。
+【广告位建议】设为“看15秒激励视频解锁神价口令/直达入口”`;
+
+  document.getElementById("outWx").textContent =
+`【搜一搜标题备选】
+1. 2026${dest}省钱攻略：${firstLine}（含避坑与预订入口）
+2. 去${dest}别原价订！实测特惠整理与退改注意事项
+
+【正文开头（前3行直接给结论）】
+今天帮大家筛出一条${dest}高性价比出行线报，省去全网比价时间：
+• 核心信息：${cleaned}
+• 适用人群：${quad}
+• 特别提醒：特价库存变动快，具体日期加价与退改规则以官方下单页实时显示为准。
+
+【行动引导】
+👉 点击下方小程序卡片，按目的地筛选更多同类特惠；想第一时间接收稀缺神价提醒，欢迎加入文末年度线报星球。`;
+
+  document.getElementById("outXhs").textContent =
+`【封面大字报】${dest}出行省钱实测｜这条优惠值不值得冲？
+
+【正文草稿】
+准备去${dest}的朋友先别急着原价下单！今天整理了一条刚刷到的特惠线报：
+${cleaned}
+
+整理了3个下单前必看细节：
+1️⃣ 先核对自己的出行日期是否在免加价时段内
+2️⃣ 优先选未预约可退的套餐，行程有变不亏
+3️⃣ 实时价格和库存以官方页面为准，手慢容易售罄
+
+需要完整比价清单的姐妹，可以去绿泡泡搜同名小程序自取～
+#${dest}旅游 #${dest}攻略 #特价机票 #酒店房券 #穷游省钱攻略
+
+⚠️【人工防封提醒】发布前请务必：① 自己换一张无版权实景图作首图；② 勾选平台“AI辅助创作”声明；③ 严禁在评论区留微信号！`;
+
+  document.getElementById("outXq").textContent =
+`【星球置顶精华 · ${quad}】
+📍 目的地：${dest}
+💡 核心线报：${cleaned}
+⏰ 操作建议：库存实时变动，有刚需建议先锁库存再看退改条款（一切以官方页面实时结算价为准）。`;
+
+  document.getElementById("outEmail").textContent =
+`Subject: [Deal Alert] ${dest} Travel Savings & Practical Tips
+
+Hi Traveler,
+
+Here is today's hand-picked travel deal & practical tip for ${dest}:
+
+${cleaned}
+
+Before you book:
+- Always check live availability and cancellation rules on the official checkout page.
+- Traveling to China or Asia? Grab an instant eSIM before departure (Yesim / Saily) so your maps and payment apps work the moment you land.
+
+Safe travels,
+TravelDeal Radar`;
+
+  document.getElementById("outGlobal").textContent =
+`🚀 ${dest} Travel Deal & Guide Update:
+${cleaned}
+👉 Check live prices & download our free ${dest} Survival Checklist before your trip!`;
+}
+
+function copyText(id) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent);
+  alert("已复制到剪贴板");
+}
+
+function copyRaw(str) {
+  navigator.clipboard.writeText(str);
+  alert("组件代码已复制！可直接粘贴进 WordPress 页面的「自定义 HTML」区块");
+}
+
+function renderAff() {
+  document.getElementById("affGrid").innerHTML = AFF_LINKS.map(a => `
+    <div style="border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div>
+        <span class="tag">${a.tag}</span>
+        <div style="font-size:13px;font-weight:600;margin-top:4px;">${a.name}</div>
+      </div>
+      <button class="btn btn-sm btn-primary" onclick="copyRaw('${a.url}')">复制短链</button>
+    </div>
+  `).join("");
+}
+
+function getMiniappItems() {
+  return JSON.parse(localStorage.getItem("td_miniapp") || "[]");
+}
+
+function addMiniappItem() {
+  const title = document.getElementById("maTitle").value.trim();
+  const expire = document.getElementById("maExpire").value;
+  const lock = document.getElementById("maLock").value;
+  if (!title) return;
+  const items = getMiniappItems();
+  items.unshift({ id: Date.now(), title, expire, lock, quad: document.getElementById("genQuad").value });
+  localStorage.setItem("td_miniapp", JSON.stringify(items));
+  document.getElementById("maTitle").value = "";
+  renderMiniapp();
+}
+
+function saveToMiniappFromFactory() {
+  const raw = document.getElementById("rawInput").value.trim();
+  if (!raw) return;
+  const items = getMiniappItems();
+  items.unshift({
+    id: Date.now(),
+    title: raw.split("\n")[0].slice(0, 40),
+    expire: "",
+    lock: "激励视频解锁",
+    quad: document.getElementById("genQuad").value
+  });
+  localStorage.setItem("td_miniapp", JSON.stringify(items));
+  alert("已同步记入第4步「小程序台账」！");
+  renderMiniapp();
+}
+
+function removeMiniapp(id) {
+  const items = getMiniappItems().filter(i => i.id !== id);
+  localStorage.setItem("td_miniapp", JSON.stringify(items));
+  renderMiniapp();
+}
+
+function renderMiniapp() {
+  const items = getMiniappItems();
+  const today = new Date().toISOString().slice(0, 10);
+  const el = document.getElementById("miniappList");
+  if (!items.length) {
+    el.innerHTML = `<div class="muted">暂无上架条目。你可以把每天挑选的 1-2 条核心优惠记在这里，到期自动标红防死链。</div>`;
+    return;
+  }
+  el.innerHTML = items.map(i => {
+    const expired = i.expire && i.expire < today;
+    return `
+      <div class="deal-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <span class="tag">${i.quad}</span>
+          <span class="tag ${i.lock.includes('视频') ? 'tag-amber' : 'tag-green'}">${i.lock}</span>
+          ${expired ? '<span class="tag tag-red">已过期·请下架</span>' : ''}
+          <div style="font-weight:600;font-size:13px;margin-top:4px;">${i.title}</div>
+          <div class="muted">到期日：${i.expire || "长期有效"}</div>
+        </div>
+        <button class="btn btn-sm" onclick="removeMiniapp(${i.id})">下架删除</button>
+      </div>
+    `;
+  }).join("");
+}
+
+function exportMiniappJson() {
+  const blob = new Blob([JSON.stringify(getMiniappItems(), null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "miniapp-feed-data.json";
+  a.click();
+}
+
+function saveRev() {
+  const r = [1,2,3,4].map(n => Number(document.getElementById("rev" + n).value || 0));
+  localStorage.setItem("td_rev", JSON.stringify(r));
+  updateWinner(r);
+}
+
+function loadRev() {
+  const r = JSON.parse(localStorage.getItem("td_rev") || "[0,0,0,0]");
+  [1,2,3,4].forEach((n, idx) => document.getElementById("rev" + n).value = r[idx] || "");
+  updateWinner(r);
+}
+
+function updateWinner(r) {
+  const names = ["1. 国内→国内游", "2. 国内→出境游", "3. 海外→来华游", "4. 海外→全球游"];
+  const maxVal = Math.max(...r);
+  const el = document.getElementById("winnerHint");
+  if (maxVal <= 0) {
+    el.textContent = "填入每周进账后，系统自动判断当前最值得放大的赢家象限。";
+    return;
+  }
+  const winIdx = r.indexOf(maxVal);
+  el.innerHTML = `🚀 <strong>当前赢家象限：${names[winIdx]}</strong> —— 建议下周把 70% 的选品与页面更新精力集中倾斜到该象限！`;
+}
+
+function exportBackup() {
+  const backup = {
+    miniapp: getMiniappItems(),
+    rev: JSON.parse(localStorage.getItem("td_rev") || "[0,0,0,0]")
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "traveldeal-os-backup.json";
+  a.click();
+}
+
+checkLock();
+renderAff();
+renderMiniapp();
+loadRev();
+loadDeals();
+</script>
+</body>
+</html>
